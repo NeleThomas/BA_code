@@ -52,10 +52,14 @@ To reproduce the analyses, the following software and R packages are required:
 ### Software
 * **R** (Version 4.0.0 or higher)
 * **RStudio** ### Key R Packages
-* `multiverse` - for specifying and executing the multiverse analysis.
-* `tidyverse` (specifically `dplyr`, `ggplot2`, `tidyr`) - for data wrangling and visualization.
-* `patchwork` - for combining plots.
-* `acdcquery` - for querying the ACDC database.
+
+To ensure full reproducibility, make sure the following R packages are installed:
+
+* **Data Wrangling & Visualization:** `tidyverse` (includes dplyr, tidyr, readr, ggplot2), `patchwork`
+* **Statistical Modeling & Meta-Analysis:** `lme4`, `metafor`
+* **Multiverse Implementation:** `multiverse`
+* **Parallel Processing:** `future`, `parallel`
+* **Data Access:** `acdcquery`
 
 ---
 
