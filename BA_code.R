@@ -162,19 +162,19 @@ inside(M, {
   # =========================================================================
   
   df_n7 <- branch(node7_restrictions,
-                  
+                  # 
+                  # # -----------------------------------------------------------------------
+                  # # OPTION 1: No restrictions
+                  # # -----------------------------------------------------------------------
+                  # "none" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
+                  #   elig_e1 = TRUE, elig_con_e1 = TRUE,
+                  #   elig_e2 = TRUE, elig_con_e2 = TRUE,
+                  #   elig_e3 = TRUE, elig_con_e3 = TRUE,
+                  #   elig_classic = TRUE
+                  # ),
+                  # 
                   # -----------------------------------------------------------------------
-                  # OPTION 1: No restrictions
-                  # -----------------------------------------------------------------------
-                  "none" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
-                    elig_e1 = TRUE, elig_con_e1 = TRUE,
-                    elig_e2 = TRUE, elig_con_e2 = TRUE,
-                    elig_e3 = TRUE, elig_con_e3 = TRUE,
-                    elig_classic = TRUE
-                  ),
-                  
-                  # -----------------------------------------------------------------------
-                  # OPTION 2: "CEX" 
+                  # OPTION 2: "Target correct"
                   # -----------------------------------------------------------------------
                   "target_correct_blank" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
                     elig_e1 = (accuracy == 1), elig_con_e1 = (accuracy == 1),
@@ -182,49 +182,55 @@ inside(M, {
                     elig_e3 = (accuracy == 1), elig_con_e3 = (accuracy == 1),
                     elig_classic = (accuracy == 1)
                   ),
-                  
+
                   # -----------------------------------------------------------------------
-                  # OPTION 3: "All Correct Strict" 
+                  # OPTION 3: "CEX"
                   # -----------------------------------------------------------------------
-                  "all_correct_strict" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
-                    elig_e1 = (accuracy == 1),
-                    elig_con_e1 = (accuracy == 1),
-                    
-                    elig_e2 = (accuracy == 1),
-                    elig_con_e2 = (accuracy == 1),
-                    
-                    elig_e3 = (accuracy == 1),
-                    elig_con_e3 = (accuracy == 1),
-                    
-                    elig_classic = (accuracy == 1)
+
+                  "cex_sequence" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
+
+                    # PE Eligibility (C-E-X):
+                    elig_e1 = (lag(accuracy, 1) == 0 & lag(accuracy, 2) == 1),
+
+                    # Control Eligibility (post-correct)
+                    elig_con_e1 = (lag(accuracy, 1) == 1),
+
+                    elig_e2     = (lag(accuracy, 1) == 1),
+                    elig_con_e2 = (lag(accuracy, 1) == 1),
+
+                    elig_e3     = (lag(accuracy, 1) == 1),
+                    elig_con_e3 = (lag(accuracy, 1) == 1),
+
+                    elig_classic = (lag(accuracy, 1) == 1)
                   ),
-                  
-                  # -----------------------------------------------------------------------
-                  # OPTION 4: Strict CCEC-Sequence
-                  # -----------------------------------------------------------------------
-                  "ccec_strict" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
-                    
-                    # ROBUST (E+1 / E-1)
-                    # E+1 is t. E is t-1. E-1 is t-2. E-2 is t-3.
-                    elig_e1 = (accuracy == 1 & lag(accuracy, 1) == 0 & lag(accuracy, 2) == 1 & lag(accuracy, 3) == 1),
-                    # E-1 is t. E-2 is t-1. E is t+1. E+1 is t+2.
-                    elig_con_e1 = (accuracy == 1 & lag(accuracy, 1) == 1 & lead(accuracy, 1) == 0 & lead(accuracy, 2) == 1),
-                    
-                    # EXTENDED N=2 (E+2 / E-2)
-                    # E+2 is t. E+1 is t-1. E is t-2. E-1 is t-3. E-2 is t-4.
-                    elig_e2 = (accuracy == 1 & lag(accuracy, 1) == 1 & lag(accuracy, 2) == 0 & lag(accuracy, 3) == 1 & lag(accuracy, 4) == 1),
-                    # E-2 is t. E-1 is t+1. E is t+2. E+1 is t+3.
-                    elig_con_e2 = (accuracy == 1 & lead(accuracy, 1) == 1 & lead(accuracy, 2) == 0 & lead(accuracy, 3) == 1),
-                    
-                    # EXTENDED N=3 (E+3 / E-3)
-                    # E+3 is t. E+2 is t-1. E+1 is t-2. E is t-3. E-1 is t-4. E-2 is t-5.
-                    elig_e3 = (accuracy == 1 & lag(accuracy, 1) == 1 & lag(accuracy, 2) == 1 & lag(accuracy, 3) == 0 & lag(accuracy, 4) == 1 & lag(accuracy, 5) == 1),
-                    # E-3 is t. E-2 is t+1. E-1 is t+2. E is t+3. E+1 is t+4.
-                    elig_con_e3 = (accuracy == 1 & lead(accuracy, 1) == 1 & lead(accuracy, 2) == 1 & lead(accuracy, 3) == 0 & lead(accuracy, 4) == 1),
-                    
-                    # classic stays false since this makes no sense for lag 1
-                    elig_classic = FALSE
-                  )
+
+
+                    # -----------------------------------------------------------------------
+                    # OPTION 4: Strict CCEC-Sequence (Control = CC)
+                    # # -----------------------------------------------------------------------
+                    "ccec_strict" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
+
+
+                        # -------------------------------------------------
+                        # POST-ERROR ELIGIBILITY (Always E+1 in Node 8)
+                        # -------------------------------------------------
+                        # PE Eligibility (CCEC): t-3=C, t-2=C, t-1=E, t=C
+                        elig_e1 = (accuracy == 1 & lag(accuracy, 1) == 0 & lag(accuracy, 2) == 1 & lag(accuracy, 3) == 1),
+
+                        # -------------------------------------------------
+                        # CONTROL ELIGIBILITY (CC for all baselines)
+                        # -------------------------------------------------
+
+                        elig_con_e1 = (accuracy == 1 & lag(accuracy, 1) == 1),
+
+                        elig_e2     = (accuracy == 1 & lag(accuracy, 1) == 1),
+                        elig_con_e2 = (accuracy == 1 & lag(accuracy, 1) == 1),
+
+                        elig_e3     = (accuracy == 1 & lag(accuracy, 1) == 1),
+                        elig_con_e3 = (accuracy == 1 & lag(accuracy, 1) == 1),
+
+                        elig_classic = (accuracy == 1 & lag(accuracy, 1) == 1)
+                      )
   ) %>% ungroup()
   
   # =========================================================================
@@ -233,60 +239,61 @@ inside(M, {
   
   df_n8 <- branch(node8_trial_def,
                   
-                  "classic" ~ df_n7 %>%
-                    group_by(unique_subject, block) %>%
-                    mutate(
-                      Trial_Status = case_when(
-                        lag(accuracy, 1) == 0 & elig_classic == TRUE ~ "post_error",
-                        lag(accuracy, 1) == 1 & elig_classic == TRUE ~ "control",
-                        TRUE ~ NA_character_
-                      )
-                    ) %>% ungroup(),
-
-                  "robust_e1" ~ df_n7 %>%
-                    group_by(unique_subject, block) %>%
-                    mutate(
-                      Trial_Status = case_when(
-                        lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
-                        lead(accuracy, 1) == 0 & elig_con_e1 == TRUE ~ "control",
-                        TRUE ~ NA_character_
-                      )
-                    ) %>% ungroup(),
-
-                  "extended_e2" ~ df_n7 %>%
-                    group_by(unique_subject, block) %>%         
-                    mutate(
-                      Trial_Status = case_when(
-                        # 1. Post-Error Trial ist IMMER E+1
-                        lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
-                        
-                        # 2. Control Trial 1 (Pre): E-2
-                        lead(accuracy, 2) == 0 & elig_con_e2 == TRUE ~ "control",
-                        
-                        # 3. Control Trial 2 (Post): E+2
-                        lag(accuracy, 2) == 0 & elig_e2 == TRUE ~ "control",
-                        
-                        TRUE ~ NA_character_
-                      )
-                    ) %>% ungroup(),                      
-                  
-                  "extended_e3" ~ df_n7 %>%
-                    group_by(unique_subject, block) %>%        
-                    mutate(
-                      Trial_Status = case_when(
-                        # 1. Post-Error Trial ist IMMER E+1
-                        lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
-                        
-                        # 2. Control Trial 1 (Pre): E-3
-                        lead(accuracy, 3) == 0 & elig_con_e3 == TRUE ~ "control",
-                        
-                        # 3. Control Trial 2 (Post): E+3
-                        lag(accuracy, 3) == 0 & elig_e3 == TRUE ~ "control",
-                        
-                        TRUE ~ NA_character_
-                      )
-                    ) %>% ungroup(),                       
-                  
+                  # "classic" ~ df_n7 %>%
+                  #   group_by(unique_subject, block) %>%
+                  #   mutate(
+                  #     Trial_Status = case_when(
+                  #       lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
+                  #       lag(accuracy, 1) == 1 & elig_classic == TRUE ~ "control",
+                  #       TRUE ~ NA_character_
+                  #     )
+                  #   ) %>% ungroup()
+                  # ,
+                  # 
+                  # "robust_e1" ~ df_n7 %>%
+                  #   group_by(unique_subject, block) %>%
+                  #   mutate(
+                  #     Trial_Status = case_when(
+                  #       lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
+                  #       lead(accuracy, 1) == 0 & elig_con_e1 == TRUE ~ "control",
+                  #       TRUE ~ NA_character_
+                  #     )
+                  #   ) %>% ungroup(),
+                  # 
+                  # "extended_e2" ~ df_n7 %>%
+                  #   group_by(unique_subject, block) %>%         
+                  #   mutate(
+                  #     Trial_Status = case_when(
+                  #       # 1. Post-Error Trial ist IMMER E+1
+                  #       lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
+                  #       
+                  #       # 2. Control Trial 1 (Pre): E-2
+                  #       lead(accuracy, 2) == 0 & elig_con_e2 == TRUE ~ "control",
+                  #       
+                  #       # 3. Control Trial 2 (Post): E+2
+                  #       lag(accuracy, 2) == 0 & elig_e2 == TRUE ~ "control",
+                  #       
+                  #       TRUE ~ NA_character_
+                  #     )
+                  #   ) %>% ungroup(),                      
+                  # 
+                  # "extended_e3" ~ df_n7 %>%
+                  #   group_by(unique_subject, block) %>%        
+                  #   mutate(
+                  #     Trial_Status = case_when(
+                  #       # 1. Post-Error Trial ist IMMER E+1
+                  #       lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
+                  #       
+                  #       # 2. Control Trial 1 (Pre): E-3
+                  #       lead(accuracy, 3) == 0 & elig_con_e3 == TRUE ~ "control",
+                  #       
+                  #       # 3. Control Trial 2 (Post): E+3
+                  #       lag(accuracy, 3) == 0 & elig_e3 == TRUE ~ "control",
+                  #       
+                  #       TRUE ~ NA_character_
+                  #     )
+                  #   ) %>% ungroup(),
+                  # 
                   "matching" ~ hajcak_matching2(df_n7)
   )
   
@@ -351,6 +358,14 @@ execute_multiverse(M, progress = TRUE)
 # BLOCK 4: extract results
 ##########################################################
 
+# NUR VORLÄUFIG!!!
+results_df <- extract_variables(M, d_value, ci_low, ci_high,
+                                emm_flanker, emm_simon, emm_stroop, qm_pvalue,
+                                n_trials_final, n_subjects_final)
+
+write_csv(results_df, "backup_results_classic_only.csv")
+#NUR VORLÄUFIG ENDE
+
 results_df <- extract_variables(M, d_value, ci_low, ci_high,
                                 emm_flanker, emm_simon, emm_stroop, qm_pvalue,
                                 n_trials_final, n_subjects_final)
@@ -362,12 +377,12 @@ write_csv(results_df, "backup_results.csv")
 # ------------------------------------------------------
 results_clean <- final_results_df %>%
   filter(
-    !(node8_trial_def == "matching" & node7_restrictions %in% c("target_correct_blank", "ccec_strict")),
-    !(node8_trial_def == "classic" & node7_restrictions %in% c("target_correct_blank", "ccec_strict"))
+    !(node8_trial_def == "matching" & node7_restrictions %in% c("cex_sequence", "ccec_strict")),
+    !(node8_trial_def == "classic" & node7_restrictions %in% c("cex_sequence", "ccec_strict"))
   )
 
 # check how many universes are left
-cat("universes planned: ", nrow(final_results_df), "\n")
+cat("universes planned: ", nrow(results_df), "\n")
 cat("universes left:    ", nrow(results_clean), "\n")
 cat("failed/excluded universes:  ", nrow(final_results_df) - nrow(results_clean), "\n")
 

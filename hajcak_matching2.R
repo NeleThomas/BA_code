@@ -33,13 +33,14 @@ hajcak_matching2 <- function(data) {
       
       # --- CHECK 1: E+1 Block boundary AND Node 7 Eligibility ---
       # Is this E+1 trial allowed according to our Node 7 sequence rules?
+      # FIX: Added isTRUE() to safely catch any NA values created by lag()!
       if (e_idx < nrow(subj_data) && 
-          subj_data$block[e_idx] == subj_data$block[e_idx + 1] &&
-          subj_data$elig_classic[e_idx + 1] == TRUE) {
+          isTRUE(subj_data$block[e_idx] == subj_data$block[e_idx + 1]) &&
+          isTRUE(subj_data$elig_e1[e_idx + 1])) {
         
         current_pe <- e_idx + 1
       } else {
-        next # Skip if it crosses a block boundary or is forbidden by Node 7!
+        next # Skip if it crosses a block boundary, is forbidden, or is NA!
       }
       
       error_rt <- subj_data$rt[e_idx]
@@ -58,9 +59,10 @@ hajcak_matching2 <- function(data) {
       # --- CHECK 2: C+1 Block boundary AND Node 7 Eligibility ---
       valid_mask <- sapply(candidate_indices, function(c_idx) { 
         c_plus_1 <- c_idx + 1
+        # FIX: Added isTRUE() here as well to safely handle NA values
         if (c_plus_1 <= nrow(subj_data) && 
-            subj_data$block[c_idx] == subj_data$block[c_plus_1] &&
-            subj_data$elig_classic[c_plus_1] == TRUE) {
+            isTRUE(subj_data$block[c_idx] == subj_data$block[c_plus_1]) &&
+            isTRUE(subj_data$elig_classic[c_plus_1])) {
           return(TRUE)
         } else {
           return(FALSE)

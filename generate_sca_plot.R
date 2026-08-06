@@ -7,8 +7,6 @@ generate_sca_plot <- function(results_df) {
   
 # prepare data for plot (sort per global d value)
 plot_data <- results_df %>%
-  # CCEC restriction not for classic
-  filter(!(node7_restrictions == "ccec_strict" & node8_trial_def == "classic")) %>%
   drop_na(d_value) %>% 
   arrange(d_value) %>%
   mutate(spec_rank = row_number())
@@ -66,8 +64,8 @@ choice_names <- c(
   
   # Options Node 7 
   "none" = "none",
-  "target_correct_blank" = "correct trials only",
-  "all_correct_strict" = "CEX sequence",
+  "target_correct_blank" = "correct target trials",
+  "cex_sequence" = "CEX sequence",
   "ccec_strict" = "CCEC Sequence strict",
   
   # recurring options (Nodes 1 to 6)
