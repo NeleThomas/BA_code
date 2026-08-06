@@ -9,7 +9,6 @@
 # install.packages("future")
 # install.packages("patchwork")
 # install.packages("metafor")
-# install.packages("R.matlab")
 
 library(tidyverse)
 library(multiverse)
@@ -22,7 +21,6 @@ library(parallel)
 library(patchwork) 
 library(tidyr)
 library(metafor)
-library(R.matlab)
 library(readr)
 
 # 2. loading Custom Functions ####
@@ -192,11 +190,11 @@ inside(M, {
                     elig_e1 = (accuracy == 1),
                     elig_con_e1 = (accuracy == 1),
                     
-                    elig_e2 = (accuracy == 1 & lag(accuracy, 1) == 1),
-                    elig_con_e2 = (accuracy == 1 & lead(accuracy, 1) == 1),
+                    elig_e2 = (accuracy == 1),
+                    elig_con_e2 = (accuracy == 1),
                     
-                    elig_e3 = (accuracy == 1 & lag(accuracy, 1) == 1 & lag(accuracy, 2) == 1),
-                    elig_con_e3 = (accuracy == 1 & lead(accuracy, 1) == 1 & lead(accuracy, 2) == 1),
+                    elig_e3 = (accuracy == 1),
+                    elig_con_e3 = (accuracy == 1),
                     
                     elig_classic = (accuracy == 1)
                   ),
