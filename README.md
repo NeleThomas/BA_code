@@ -30,11 +30,18 @@ Since the database is continuously updated and exceeds GitHub's file size limits
 
 | Directory / File | Description |
 | :--- | :--- |
-| `data/` | Contains files to process the ACDC data. *(Note: The raw `acdc.db` database is excluded from this repository due to GitHub's file size limits).* |
-| `scripts/` | Contains modularized R scripts for specific steps of the pipeline. |
-| `scripts/sample_description.R` | Queries the database and calculates sample demographics (e.g., weighted mean age, gender ratio). |
-| `BA_code.Rproj` | The RStudio project file to ensure correct working directories. |
-| `.gitignore` | Ensures that large data files and temporary R cache files are not pushed to the repository. |
+| `data/` | Folder containing Project for the ACDC database. *(Note: The raw ACDC database is excluded due to size limits).* |
+| `BA_code.Rproj` | RStudio project file ensuring relative paths and a consistent working directory. |
+| `BA_code.R` | Main analysis script connecting the different steps of the pipeline. |
+| `backup_results_clean.csv` | Cleaned data and exported results from the intermediate analysis steps. |
+| `effect_size_extraction.R` | Script to calculate and extract the Post-Error Slowing (PES) effect sizes across conditions. |
+| `generate_sca_plot.R` | Generates the Specification Curve Analysis (SCA) plot to visualize the multiverse results. |
+| `generate_task_plot.R` | Generates boxpolt/violinplot for task-specific PES effects. |
+| `hajcak_matching2.R` | Script handling the specific trial matching algorithm (following Hajcak & Simons, 2002). |
+| `run_meta_analysis.R` | Executes the meta-analytical models across the extracted effect sizes. |
+| `sample_description.R` | Queries the database and calculates sample demographics (e.g., mean age, gender). |
+| `.gitignore` | Hidden file specifying which local files (like raw data or cache) Git should ignore. |
+| `README.md` | This documentation file. |
 
 ---
 
@@ -45,10 +52,14 @@ To reproduce the analyses, the following software and R packages are required:
 ### Software
 * **R** (Version 4.0.0 or higher)
 * **RStudio** ### Key R Packages
-* `multiverse` - for specifying and executing the multiverse analysis.
-* `tidyverse` (specifically `dplyr`, `ggplot2`, `tidyr`) - for data wrangling and visualization.
-* `patchwork` - for combining plots.
-* `acdcquery` - for querying the ACDC database.
+
+To ensure full reproducibility, make sure the following R packages are installed:
+
+* **Data Wrangling & Visualization:** `tidyverse` (includes dplyr, tidyr, readr, ggplot2), `patchwork`
+* **Statistical Modeling & Meta-Analysis:** `lme4`, `metafor`
+* **Multiverse Implementation:** `multiverse`
+* **Parallel Processing:** `future`, `parallel`
+* **Data Access:** `acdcquery`
 
 ---
 
