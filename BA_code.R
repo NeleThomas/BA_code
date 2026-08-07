@@ -176,12 +176,13 @@ inside(M, {
                   # -----------------------------------------------------------------------
                   # OPTION 2: "Target correct"
                   # -----------------------------------------------------------------------
-                  "target_correct_blank" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
-                    elig_e1 = (accuracy == 1), elig_con_e1 = (accuracy == 1),
-                    elig_e2 = (accuracy == 1), elig_con_e2 = (accuracy == 1),
-                    elig_e3 = (accuracy == 1), elig_con_e3 = (accuracy == 1),
-                    elig_classic = (accuracy == 1)
-                  ),
+                  # "target_correct_blank" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
+                  #   elig_e1 = (accuracy == 1), elig_con_e1 = (accuracy == 1),
+                  #   elig_e2 = (accuracy == 1), elig_con_e2 = (accuracy == 1),
+                  #   elig_e3 = (accuracy == 1), elig_con_e3 = (accuracy == 1),
+                  #   elig_classic = (accuracy == 1)
+                  # )
+                  #,
 
                   # -----------------------------------------------------------------------
                   # OPTION 3: "CEX"
@@ -363,7 +364,7 @@ results_df <- extract_variables(M, d_value, ci_low, ci_high,
                                 emm_flanker, emm_simon, emm_stroop, qm_pvalue,
                                 n_trials_final, n_subjects_final)
 
-write_csv(results_df, "backup_results_classic_only.csv")
+write_csv(results_df, "backup_results_matching_correct.csv")
 #NUR VORLÄUFIG ENDE
 
 results_df <- extract_variables(M, d_value, ci_low, ci_high,
@@ -450,6 +451,5 @@ matching_deepdive <- results_clean%>%
   mutate(failure_rate_pct = round((failed_matching / total_matching) * 100, 1))
 
 print(as.data.frame(matching_deepdive))
-
 
 
