@@ -162,27 +162,26 @@ inside(M, {
   # =========================================================================
   
   df_n7 <- branch(node7_restrictions,
-                  # 
-                  # # -----------------------------------------------------------------------
-                  # # OPTION 1: No restrictions
-                  # # -----------------------------------------------------------------------
-                  # "none" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
-                  #   elig_e1 = TRUE, elig_con_e1 = TRUE,
-                  #   elig_e2 = TRUE, elig_con_e2 = TRUE,
-                  #   elig_e3 = TRUE, elig_con_e3 = TRUE,
-                  #   elig_classic = TRUE
-                  # ),
-                  # 
+
+                  # -----------------------------------------------------------------------
+                  # OPTION 1: No restrictions
+                  # -----------------------------------------------------------------------
+                  "none" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
+                    elig_e1 = TRUE, elig_con_e1 = TRUE,
+                    elig_e2 = TRUE, elig_con_e2 = TRUE,
+                    elig_e3 = TRUE, elig_con_e3 = TRUE,
+                    elig_classic = TRUE
+                  ),
+
                   # -----------------------------------------------------------------------
                   # OPTION 2: "Target correct"
                   # -----------------------------------------------------------------------
-                  # "target_correct_blank" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
-                  #   elig_e1 = (accuracy == 1), elig_con_e1 = (accuracy == 1),
-                  #   elig_e2 = (accuracy == 1), elig_con_e2 = (accuracy == 1),
-                  #   elig_e3 = (accuracy == 1), elig_con_e3 = (accuracy == 1),
-                  #   elig_classic = (accuracy == 1)
-                  # )
-                  #,
+                  "target_correct_blank" ~ df_flags %>% group_by(unique_subject, block) %>% mutate(
+                    elig_e1 = (accuracy == 1), elig_con_e1 = (accuracy == 1),
+                    elig_e2 = (accuracy == 1), elig_con_e2 = (accuracy == 1),
+                    elig_e3 = (accuracy == 1), elig_con_e3 = (accuracy == 1),
+                    elig_classic = (accuracy == 1)
+                  ),
 
                   # -----------------------------------------------------------------------
                   # OPTION 3: "CEX"
@@ -240,61 +239,60 @@ inside(M, {
   
   df_n8 <- branch(node8_trial_def,
                   
-                  # "classic" ~ df_n7 %>%
-                  #   group_by(unique_subject, block) %>%
-                  #   mutate(
-                  #     Trial_Status = case_when(
-                  #       lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
-                  #       lag(accuracy, 1) == 1 & elig_classic == TRUE ~ "control",
-                  #       TRUE ~ NA_character_
-                  #     )
-                  #   ) %>% ungroup()
-                  # ,
-                  # 
-                  # "robust_e1" ~ df_n7 %>%
-                  #   group_by(unique_subject, block) %>%
-                  #   mutate(
-                  #     Trial_Status = case_when(
-                  #       lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
-                  #       lead(accuracy, 1) == 0 & elig_con_e1 == TRUE ~ "control",
-                  #       TRUE ~ NA_character_
-                  #     )
-                  #   ) %>% ungroup(),
-                  # 
-                  # "extended_e2" ~ df_n7 %>%
-                  #   group_by(unique_subject, block) %>%         
-                  #   mutate(
-                  #     Trial_Status = case_when(
-                  #       # 1. Post-Error Trial ist IMMER E+1
-                  #       lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
-                  #       
-                  #       # 2. Control Trial 1 (Pre): E-2
-                  #       lead(accuracy, 2) == 0 & elig_con_e2 == TRUE ~ "control",
-                  #       
-                  #       # 3. Control Trial 2 (Post): E+2
-                  #       lag(accuracy, 2) == 0 & elig_e2 == TRUE ~ "control",
-                  #       
-                  #       TRUE ~ NA_character_
-                  #     )
-                  #   ) %>% ungroup(),                      
-                  # 
-                  # "extended_e3" ~ df_n7 %>%
-                  #   group_by(unique_subject, block) %>%        
-                  #   mutate(
-                  #     Trial_Status = case_when(
-                  #       # 1. Post-Error Trial ist IMMER E+1
-                  #       lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
-                  #       
-                  #       # 2. Control Trial 1 (Pre): E-3
-                  #       lead(accuracy, 3) == 0 & elig_con_e3 == TRUE ~ "control",
-                  #       
-                  #       # 3. Control Trial 2 (Post): E+3
-                  #       lag(accuracy, 3) == 0 & elig_e3 == TRUE ~ "control",
-                  #       
-                  #       TRUE ~ NA_character_
-                  #     )
-                  #   ) %>% ungroup(),
-                  # 
+                  "classic" ~ df_n7 %>%
+                    group_by(unique_subject, block) %>%
+                    mutate(
+                      Trial_Status = case_when(
+                        lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
+                        lag(accuracy, 1) == 1 & elig_classic == TRUE ~ "control",
+                        TRUE ~ NA_character_
+                      )
+                    ) %>% ungroup(),
+
+                  "robust_e1" ~ df_n7 %>%
+                    group_by(unique_subject, block) %>%
+                    mutate(
+                      Trial_Status = case_when(
+                        lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
+                        lead(accuracy, 1) == 0 & elig_con_e1 == TRUE ~ "control",
+                        TRUE ~ NA_character_
+                      )
+                    ) %>% ungroup(),
+
+                  "extended_e2" ~ df_n7 %>%
+                    group_by(unique_subject, block) %>%
+                    mutate(
+                      Trial_Status = case_when(
+                        # 1. Post-Error Trial ist IMMER E+1
+                        lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
+
+                        # 2. Control Trial 1 (Pre): E-2
+                        lead(accuracy, 2) == 0 & elig_con_e2 == TRUE ~ "control",
+
+                        # 3. Control Trial 2 (Post): E+2
+                        lag(accuracy, 2) == 0 & elig_e2 == TRUE ~ "control",
+
+                        TRUE ~ NA_character_
+                      )
+                    ) %>% ungroup(),
+
+                  "extended_e3" ~ df_n7 %>%
+                    group_by(unique_subject, block) %>%
+                    mutate(
+                      Trial_Status = case_when(
+                        # 1. Post-Error Trial ist IMMER E+1
+                        lag(accuracy, 1) == 0 & elig_e1 == TRUE ~ "post_error",
+
+                        # 2. Control Trial 1 (Pre): E-3
+                        lead(accuracy, 3) == 0 & elig_con_e3 == TRUE ~ "control",
+
+                        # 3. Control Trial 2 (Post): E+3
+                        lag(accuracy, 3) == 0 & elig_e3 == TRUE ~ "control",
+
+                        TRUE ~ NA_character_
+                      )
+                    ) %>% ungroup(),
+
                   "matching" ~ hajcak_matching2(df_n7)
   )
   
@@ -359,52 +357,29 @@ execute_multiverse(M, progress = TRUE)
 # BLOCK 4: extract results
 ##########################################################
 
-# NUR VORLÄUFIG!!!
-results_df <- extract_variables(M, d_value, ci_low, ci_high,
+final_results_clean <- extract_variables(M, d_value, ci_low, ci_high,
                                 emm_flanker, emm_simon, emm_stroop, qm_pvalue,
                                 n_trials_final, n_subjects_final)
 
-write_csv(results_df, "backup_results_matching_correct.csv")
-#NUR VORLÄUFIG ENDE
+write_csv(final_results_clean, "backup_results.csv")
 
-results_df <- extract_variables(M, d_value, ci_low, ci_high,
-                                emm_flanker, emm_simon, emm_stroop, qm_pvalue,
-                                n_trials_final, n_subjects_final)
-
-write_csv(results_df, "backup_results.csv")
-
-# ------------------------------------------------------
-# Cleaning: CEX and CCEC filter for classic and matching
-# ------------------------------------------------------
-results_clean <- final_results_df %>%
-  filter(
-    !(node8_trial_def == "matching" & node7_restrictions %in% c("cex_sequence", "ccec_strict")),
-    !(node8_trial_def == "classic" & node7_restrictions %in% c("cex_sequence", "ccec_strict"))
-  )
-
-# check how many universes are left
-cat("universes planned: ", nrow(results_df), "\n")
-cat("universes left:    ", nrow(results_clean), "\n")
-cat("failed/excluded universes:  ", nrow(final_results_df) - nrow(results_clean), "\n")
-
-write_csv(results_clean, "backup_results_clean.csv")
 
 # Generate Plot using Custom Function
-final_sca_plot <- generate_sca_plot(results_clean)
+final_sca_plot <- generate_sca_plot(final_results_clean)
 
 final_sca_plot
 
 ggsave("SCA_Exploratory_Plot_final.png", final_sca_plot, width = 12, height = 9, dpi = 300)
 
 # extract mean, median and range of effect sizes (general and important Nodes)
-effect_sizes <- effect_size_extraction(results_clean)
+effect_sizes <- effect_size_extraction(final_results_clean)
 
 ##########################################################
 # BLOCK 5: exploratory analysis (task specificity)
 ##########################################################
 # generate task plot and print medians and significance test results
 
-task_plot <- generate_task_plot(results_clean)
+task_plot <- generate_task_plot(final_results_clean)
 
 # Plot anzeigen
 print(task_plot)
@@ -414,42 +389,25 @@ ggsave("Task_EMM_Boxplot.png", task_plot, width = 8, height = 6, dpi = 300)
 
 # notes and error checks #####
 
-# Data loss in Matching & Classic - test
-
-# 1. Wo genau treten die Fehler auf? (Kreuztabelle der NAs)
-cat("--- Analyse der fehlgeschlagenen Universen ---\n")
-
-starvation_check <- results_clean %>%
-  # Gruppieren nach den verdächtigen Nodes (Trial Definition, Sequenz-Filter, Trial Count)
-  group_by(node8_trial_def, node7_restrictions, node6_trial_count) %>%
+# Durchschnittliche Probandenzahl pro Trial Eligibility (Node 7) berechnen
+participant_summary <- final_results_clean %>%
+  group_by(node7_restrictions) %>%
   summarise(
-    total_universes = n(),
-    failed_universes = sum(is.na(d_value)),
-    .groups = "drop"
+    mean_participants = mean(n_subjects_final, na.rm = TRUE),
+    sd_participants   = sd(n_subjects_final, na.rm = TRUE),
+    min_participants  = min(n_subjects_final, na.rm = TRUE),
+    max_participants  = max(n_subjects_final, na.rm = TRUE)
   ) %>%
-  # Wir berechnen die Ausfallquote in Prozent
-  mutate(failure_rate_pct = round((failed_universes / total_universes) * 100, 1)) %>%
-  # Wir wollen nur die Kombinationen sehen, bei denen Universen fehlgeschlagen sind
-  filter(failed_universes > 0) %>%
-  arrange(desc(failed_universes), node8_trial_def)
+  arrange(desc(mean_participants)) # Sortiert von den meisten zu den wenigsten Probanden
 
-# Output der Tabelle
-print(as.data.frame(starvation_check))
+# Tabelle in der Konsole anzeigen
+print(participant_summary)
 
 
-# 2. Direkter Vergleich: Warum schlug das Matching so oft fehl?
-cat("\n--- failure rate matching ---\n")
-matching_deepdive <- results_clean%>%
-  filter(node8_trial_def == "matching") %>%
-  group_by(node7_restrictions, node6_trial_count) %>%
-  summarise(
-    total_matching = n(),
-    failed_matching = sum(is.na(d_value)),
-    .groups = "drop"
-  ) %>%
-  # Ausfallquote berechnen
-  mutate(failure_rate_pct = round((failed_matching / total_matching) * 100, 1))
+# bind df
+df_matching2 <- read_csv("backup_results_matching_strict.csv")
 
-print(as.data.frame(matching_deepdive))
-
-
+final_results_clean <- bind_rows(
+  final_results_clean,
+  df_matching2
+  )

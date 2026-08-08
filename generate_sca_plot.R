@@ -3,10 +3,10 @@
 # Takes the extracted multiverse results and builds the full Specification Curve
 # ==============================================================================
 
-generate_sca_plot <- function(results_df) {
+generate_sca_plot <- function(final_results_clean) {
   
 # prepare data for plot (sort per global d value)
-plot_data <- results_df %>%
+plot_data <- final_results_clean %>%
   drop_na(d_value) %>% 
   arrange(d_value) %>%
   mutate(spec_rank = row_number())

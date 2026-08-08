@@ -1,11 +1,11 @@
 # ==============================================================================
 # EXPLORATORY ANALYSIS (RQ2): task specific effects (Flanker, Simon, Stroop)
 # ==============================================================================
-generate_task_plot <- function(results_clean) {
+generate_task_plot <- function(final_results_clean) {
   
 cat("--- Significance of the Qm-Test (Omnibus-Test) ---\n")
 # in how many universes was it a significant moderator
-qm_stats <- results_clean %>%
+qm_stats <- final_results_clean %>%
   filter(!is.na(d_value)) %>% 
   summarise(
     total_valid = n(),
@@ -17,7 +17,7 @@ cat("Universes with significant Qm-Test (p < 0.05): ", qm_stats$sig_qm,
     " of ", qm_stats$total_valid, " (", qm_stats$prop_sig, "%)\n\n", sep = "")
 
 cat("--- Medians of the Estimated Marginal Means (EMMs) ---\n")
-task_emms <- results_clean %>%
+task_emms <- final_results_clean %>%
   filter(!is.na(d_value)) %>%
   summarise(
     median_flanker = median(emm_flanker, na.rm = TRUE),
@@ -31,7 +31,7 @@ print(task_emms)
 # EXPLORATORY PLOT: Distribution of EMMs per Task
 # ==============================================================================
 # 1. Long format
-plot_data <- results_clean %>%
+plot_data <- final_results_clean %>%
   filter(!is.na(d_value)) %>% 
   select(emm_flanker, emm_simon, emm_stroop) %>%
   pivot_longer(

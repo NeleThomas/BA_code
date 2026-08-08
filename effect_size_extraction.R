@@ -2,9 +2,9 @@
 # global effect sizes (median, mean, range)
 # ------------------------------------------------------------------------------
 
-effect_size_extraction <- function(results_clean) {
+effect_size_extraction <- function(final_results_clean) {
   
-global_stats <- results_clean %>%
+global_stats <- final_results_clean %>%
   filter(!is.na(d_value)) %>% # exclude failed universes
   summarise(
     mean_d = mean(d_value),
@@ -23,7 +23,7 @@ cat("range:        [", round(global_stats$min_d, 2), ", ", round(global_stats$ma
 # 3. effect sizes per trial definition (Node 8)
 # ------------------------------------------------------------------------------
 cat("--- effect sizes per trial definition (Node 8) ---\n")
-trial_def_stats <- results_clean %>%
+trial_def_stats <- final_results_clean %>%
   filter(!is.na(d_value)) %>%
   group_by(node8_trial_def) %>% 
   summarise(
@@ -40,7 +40,7 @@ cat("\n")
 # 4. effect sizes per absolute trial boundary (Node 1)
 # ------------------------------------------------------------------------------
 cat("--- effect sizes per absolute trial boundary (Node 1) ---\n")
-bounds_stats <- results_clean %>%
+bounds_stats <- final_results_clean %>%
   filter(!is.na(d_value)) %>%
   group_by(node1_trial_bounds) %>% 
   summarise(
