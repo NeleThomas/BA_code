@@ -30,6 +30,7 @@ source("generate_sca_plot.R")
 source("run_meta_analysis.R")
 source("effect_size_extraction.R")
 source("generate_task_plot.R")
+source("generate_sca_plot_main.R")
 
 # load data ####
 db_filepath <- "data/acdc.db"# specify location of the db
@@ -234,7 +235,7 @@ inside(M, {
   ) %>% ungroup()
   
   # =========================================================================
-  # BLOCK 4: Node 8 - TRIAL DEFINITION 
+  # BLOCK 4: Node 7 - TRIAL DEFINITION 
   # =========================================================================
   
   df_n8 <- branch(node8_trial_def,
@@ -303,7 +304,7 @@ inside(M, {
   df_clean_pre <- df_n8 %>%
     filter(!is.na(Trial_Status) & rt_eligible == TRUE & subj_eligible == TRUE)
   
-  # Node 6: count PE trials
+  # Node 8: count PE trials
   pe_counts <- df_clean_pre %>%
     filter(Trial_Status == "post_error") %>%
     group_by(unique_subject) %>%
@@ -365,11 +366,9 @@ write_csv(final_results_clean, "backup_results.csv")
 
 
 # Generate Plot using Custom Function
-final_sca_plot <- generate_sca_plot(final_results_clean)
-
-final_sca_plot
-
-ggsave("SCA_Exploratory_Plot_final.png", final_sca_plot, width = 12, height = 9, dpi = 300)
+main_sca_plot <- generate_sca_plot_main(final_results_clean)
+print(main_sca_plot)
+ggsave("SCA_Main_Plot_final.png", main_sca_plot, width = 12, height = 9, dpi = 300)
 
 # extract mean, median and range of effect sizes (general and important Nodes)
 effect_sizes <- effect_size_extraction(final_results_clean)
@@ -381,11 +380,17 @@ effect_sizes <- effect_size_extraction(final_results_clean)
 
 task_plot <- generate_task_plot(final_results_clean)
 
-# Plot anzeigen
 print(task_plot)
 
-# Plot speichern (optional)
+# save plot
 ggsave("Task_EMM_Boxplot.png", task_plot, width = 8, height = 6, dpi = 300)
+
+#SCP for exploratory and main analysis
+final_sca_plot <- generate_sca_plot(final_results_clean)
+
+final_sca_plot
+
+ggsave("SCA_Exploratory_Plot_final.png", final_sca_plot, width = 12, height = 9, dpi = 300)
 
 # notes and error checks #####
 
@@ -403,11 +408,30 @@ participant_summary <- final_results_clean %>%
 # Tabelle in der Konsole anzeigen
 print(participant_summary)
 
+library(tidyverse)
 
-# bind df
-df_matching2 <- read_csv("backup_results_matching_strict.csv")
+# ==============================================================================
+# Task Percentages berechnen (basierend auf Trials/Zeilen)
+# ==============================================================================
 
-final_results_clean <- bind_rows(
-  final_results_clean,
-  df_matching2
-  )
+task_percentages <- raw_data %>%
+  # 1. Aufgaben in die gewünschten Kategorien einteilen (Groß-/Kleinschreibung ignorieren)
+  mutate(Task_Group = case_when(
+    str_detect(tolower(task_name), "flanker") ~ "Flanker",
+    str_detect(tolower(task_name), "simon")   ~ "Simon",
+    str_detect(tolower(task_name), "stroop")  ~ "Stroop",
+    TRUE ~ "Other"
+  )) %>%
+  # 2. Zählen und Prozentwerte berechnen
+  group_by(Task_Group) %>%
+  summarise(
+    Total_Trials = n(),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Percentage = round((Total_Trials / sum(Total_Trials)) * 100, 2)
+  ) %>%
+  arrange(desc(Percentage))
+
+# Tabelle in der Konsole anzeigen
+print(task_percentages)
