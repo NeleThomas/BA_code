@@ -78,6 +78,8 @@ source("sample_description.R")
 # Sort the data before the multiverse
 # ---------------------------------------------------------
 raw_data <- raw_data %>% 
+  # For accuracies we must make sure they are only 0, 1, or NA. 
+  # In the raw data, there is also -9 or 99 accuracy in there I think
   filter(rt > 0) %>%
   mutate(rt = rt * 1000) %>% 
   mutate(unique_subject = paste(dataset_id, subject, sep = "_")) %>%
@@ -128,7 +130,8 @@ inside(M, {
   
   # summary per subject (based on eligible trials)
   subject_summaries <- df_flags %>%
-    filter(rt_abs_valid == TRUE) %>% 
+    # Filter for only eligible trials
+    filter(rt_eligible == TRUE) %>%
     group_by(unique_subject) %>%
     summarise(
       subj_acc = mean(accuracy, na.rm = TRUE),
