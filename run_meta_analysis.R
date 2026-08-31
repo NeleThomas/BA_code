@@ -8,6 +8,7 @@ run_meta_analysis <- function(df_clean) {
   subj_data_temp <- df_clean %>%
     group_by(dataset_id, task_name, unique_subject, Trial_Status) %>%
     summarise(mean_rt = mean(rt, na.rm = TRUE), .groups = "drop") %>%
+    # TODO: Adapt to also work with mean_acc and also write out the number of trials
     pivot_wider(names_from = Trial_Status, values_from = mean_rt)
   
   # NAs in case of too strict filters
@@ -38,6 +39,7 @@ run_meta_analysis <- function(df_clean) {
   # 3. PRIMARY ANALYSIS: Overall Meta-Analysis (Random-Effects)
   if(nrow(study_data) > 1) {
     meta_overall <- tryCatch({
+      # TODO: Might have to include random intercept here for publication level. Think that is in prereg somewhere
       rma(yi = yi_dz, vi = vi_dz, data = study_data, method = "REML")
     }, error = function(e) NULL)
     

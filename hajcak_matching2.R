@@ -40,12 +40,14 @@ hajcak_matching2 <- function(data) {
         
         current_pe <- e_idx + 1
       } else {
+        # TODO: Is this really necessary? I think matching across block boundaries should be okay, no?
         next # Skip if it crosses a block boundary, is forbidden, or is NA!
       }
       
       error_rt <- subj_data$rt[e_idx]
       
       ## Find Candidates (C): Correct, NOT the PE trial, NOT already used, IN THE SAME block
+      # TODO: Must candidates be correct? Even in the "no restrictions" node. Might want to think about this
       candidate_indices <- which(subj_data$accuracy == 1 & 
                                    seq_len(nrow(subj_data)) != current_pe &
                                    !(seq_len(nrow(subj_data)) %in% used_matches) &
